@@ -1,1 +1,48 @@
+name: Build VSIX
 
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install tooling
+        run: npm install --no-audit --no-fund
+
+      - name: Syntax check
+        run: |
+          set -e
+          for f in extension.js $(find src -name '*.js'); do node --check "$f"; done
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Package VSIX
+        run: npx vsce package --no-dependencies
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aps-devops-manager-vsix
+          path: '*.vsix'
+          if-no-files-found: error
+
+      - name: Attach VSIX to the GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.vsix'
