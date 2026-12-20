@@ -1,0 +1,781 @@
+{
+  "name": "aps-devops-manager",
+  "displayName": "APS (Forge) DevOps Manager",
+  "description": "Browse OSS buckets and hubs, launch Model Derivative translations and Design Automation work items, manage webhooks and OAuth keys for Autodesk Platform Services (Forge) - with your own keys, stored in the OS keychain.",
+  "version": "1.0.0",
+  "publisher": "radwanalmsora",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0B1D3A",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/radwanalmsora/aps-devops-manager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/radwanalmsora/aps-devops-manager/issues"
+  },
+  "homepage": "https://github.com/radwanalmsora/aps-devops-manager#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "autodesk",
+    "aps",
+    "forge",
+    "autodesk platform services",
+    "bim",
+    "revit",
+    "model derivative",
+    "design automation",
+    "oss",
+    "webhooks",
+    "oauth",
+    "pkce",
+    "acc",
+    "bim360"
+  ],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "apsDevOps",
+          "title": "APS DevOps",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "apsDevOps": [
+        {
+          "id": "apsDevOps.connection",
+          "name": "Connection"
+        },
+        {
+          "id": "apsDevOps.storage",
+          "name": "Buckets (OSS)"
+        },
+        {
+          "id": "apsDevOps.hubs",
+          "name": "Hubs & Projects",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "apsDevOps.automation",
+          "name": "Design Automation",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "apsDevOps.webhooks",
+          "name": "Webhooks",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "apsDevOps.connection",
+        "contents": "Add the Client ID and Client Secret of your own APS app. The secret is kept in your OS keychain.\n[Add Credentials](command:apsDevOps.addProfile)",
+        "when": "!apsDevOps.hasProfile"
+      },
+      {
+        "view": "apsDevOps.storage",
+        "contents": "Add the Client ID and Client Secret of your own APS app. The secret is kept in your OS keychain.\n[Add Credentials](command:apsDevOps.addProfile)",
+        "when": "!apsDevOps.hasProfile"
+      },
+      {
+        "view": "apsDevOps.hubs",
+        "contents": "Add the Client ID and Client Secret of your own APS app. The secret is kept in your OS keychain.\n[Add Credentials](command:apsDevOps.addProfile)",
+        "when": "!apsDevOps.hasProfile"
+      },
+      {
+        "view": "apsDevOps.automation",
+        "contents": "Add the Client ID and Client Secret of your own APS app. The secret is kept in your OS keychain.\n[Add Credentials](command:apsDevOps.addProfile)",
+        "when": "!apsDevOps.hasProfile"
+      },
+      {
+        "view": "apsDevOps.webhooks",
+        "contents": "Add the Client ID and Client Secret of your own APS app. The secret is kept in your OS keychain.\n[Add Credentials](command:apsDevOps.addProfile)",
+        "when": "!apsDevOps.hasProfile"
+      }
+    ],
+    "commands": [
+      {
+        "command": "apsDevOps.addProfile",
+        "title": "Add Credentials",
+        "category": "APS",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apsDevOps.editProfile",
+        "title": "Update Credentials",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.removeProfile",
+        "title": "Remove Credentials",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.switchProfile",
+        "title": "Switch Profile",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.setRegion",
+        "title": "Change Region (US / EMEA)",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.selectScopes",
+        "title": "Select Scopes",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.testConnection",
+        "title": "Test Connection",
+        "category": "APS",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "apsDevOps.signIn3Legged",
+        "title": "Sign In (3-legged, PKCE)",
+        "category": "APS",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "apsDevOps.signOut3Legged",
+        "title": "Sign Out (3-legged)",
+        "category": "APS",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "apsDevOps.resetTokens",
+        "title": "Clear Token Cache",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyCallbackUrl",
+        "title": "Copy OAuth Callback URL",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.showLog",
+        "title": "Show Log",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.refreshAll",
+        "title": "Refresh All Views",
+        "category": "APS",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apsDevOps.openDashboard",
+        "title": "Open Dashboard",
+        "category": "APS",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "apsDevOps.refreshStorage",
+        "title": "Refresh Buckets",
+        "category": "APS",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apsDevOps.createBucket",
+        "title": "Create Bucket",
+        "category": "APS",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "apsDevOps.deleteBucket",
+        "title": "Delete Bucket",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.uploadFile",
+        "title": "Upload File to Bucket",
+        "category": "APS",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "apsDevOps.downloadObject",
+        "title": "Download Object",
+        "category": "APS",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "apsDevOps.deleteObject",
+        "title": "Delete Object",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyObjectKey",
+        "title": "Copy Object Key",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyObjectUrn",
+        "title": "Copy Base64 URN",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyDownloadUrl",
+        "title": "Copy Signed Download URL",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.translateObject",
+        "title": "Translate (Model Derivative)",
+        "category": "APS",
+        "icon": "$(play)"
+      },
+      {
+        "command": "apsDevOps.translateHubItem",
+        "title": "Translate Latest Version",
+        "category": "APS",
+        "icon": "$(play)"
+      },
+      {
+        "command": "apsDevOps.checkManifest",
+        "title": "Show Translation Manifest",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.deleteManifest",
+        "title": "Delete Translation",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.openViewer",
+        "title": "Preview in Viewer (experimental)",
+        "category": "APS",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "apsDevOps.copyHubItemUrn",
+        "title": "Copy Version URN (Base64)",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyHubItemId",
+        "title": "Copy Item Id",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyFolderUrn",
+        "title": "Copy Folder URN",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.refreshHubs",
+        "title": "Refresh Hubs",
+        "category": "APS",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apsDevOps.refreshAutomation",
+        "title": "Refresh Design Automation",
+        "category": "APS",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apsDevOps.showDaJson",
+        "title": "Show Definition (JSON)",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.runWorkItem",
+        "title": "Run Work Item",
+        "category": "APS",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "apsDevOps.submitWorkItem",
+        "title": "Submit Work Item from Current Editor",
+        "category": "APS",
+        "icon": "$(play)"
+      },
+      {
+        "command": "apsDevOps.workItemStatus",
+        "title": "Check Work Item Status",
+        "category": "APS",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "apsDevOps.cancelWorkItem",
+        "title": "Cancel Work Item",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyDaId",
+        "title": "Copy Id",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.refreshWebhooks",
+        "title": "Refresh Webhooks",
+        "category": "APS",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apsDevOps.createWebhook",
+        "title": "Create Webhook",
+        "category": "APS",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apsDevOps.createWebhookForFolder",
+        "title": "Create Webhook for This Folder",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.deleteWebhook",
+        "title": "Delete Webhook",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.deactivateWebhook",
+        "title": "Deactivate Webhook",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.activateWebhook",
+        "title": "Activate Webhook",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.showWebhookJson",
+        "title": "Show Webhook (JSON)",
+        "category": "APS"
+      },
+      {
+        "command": "apsDevOps.copyWebhookId",
+        "title": "Copy Webhook Id",
+        "category": "APS"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "apsDevOps.deleteBucket",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.downloadObject",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.deleteObject",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyObjectKey",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyObjectUrn",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyDownloadUrl",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.translateObject",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.translateHubItem",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.checkManifest",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.deleteManifest",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.openViewer",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyHubItemUrn",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyHubItemId",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyFolderUrn",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.showDaJson",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.workItemStatus",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.cancelWorkItem",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyDaId",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.createWebhookForFolder",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.deleteWebhook",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.deactivateWebhook",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.activateWebhook",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.showWebhookJson",
+          "when": "false"
+        },
+        {
+          "command": "apsDevOps.copyWebhookId",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "apsDevOps.testConnection",
+          "when": "view == apsDevOps.connection",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apsDevOps.openDashboard",
+          "when": "view == apsDevOps.connection",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apsDevOps.addProfile",
+          "when": "view == apsDevOps.connection",
+          "group": "navigation@3"
+        },
+        {
+          "command": "apsDevOps.createBucket",
+          "when": "view == apsDevOps.storage",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apsDevOps.uploadFile",
+          "when": "view == apsDevOps.storage",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apsDevOps.refreshStorage",
+          "when": "view == apsDevOps.storage",
+          "group": "navigation@3"
+        },
+        {
+          "command": "apsDevOps.refreshHubs",
+          "when": "view == apsDevOps.hubs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apsDevOps.submitWorkItem",
+          "when": "view == apsDevOps.automation",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apsDevOps.refreshAutomation",
+          "when": "view == apsDevOps.automation",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apsDevOps.createWebhook",
+          "when": "view == apsDevOps.webhooks",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apsDevOps.refreshWebhooks",
+          "when": "view == apsDevOps.webhooks",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "apsDevOps.uploadFile",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.bucket$/",
+          "group": "inline"
+        },
+        {
+          "command": "apsDevOps.deleteBucket",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.bucket$/",
+          "group": "9_danger"
+        },
+        {
+          "command": "apsDevOps.translateObject",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "apsDevOps.downloadObject",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "apsDevOps.openViewer",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "1_view@1"
+        },
+        {
+          "command": "apsDevOps.checkManifest",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "1_view@2"
+        },
+        {
+          "command": "apsDevOps.deleteManifest",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "1_view@3"
+        },
+        {
+          "command": "apsDevOps.copyObjectUrn",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "apsDevOps.copyObjectKey",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "2_copy@2"
+        },
+        {
+          "command": "apsDevOps.copyDownloadUrl",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "2_copy@3"
+        },
+        {
+          "command": "apsDevOps.deleteObject",
+          "when": "view == apsDevOps.storage && viewItem =~ /^aps\\.object$/",
+          "group": "9_danger"
+        },
+        {
+          "command": "apsDevOps.translateHubItem",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubItem$/",
+          "group": "inline"
+        },
+        {
+          "command": "apsDevOps.openViewer",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubItem$/",
+          "group": "1_view@1"
+        },
+        {
+          "command": "apsDevOps.checkManifest",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubItem$/",
+          "group": "1_view@2"
+        },
+        {
+          "command": "apsDevOps.copyHubItemUrn",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubItem$/",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "apsDevOps.copyHubItemId",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubItem$/",
+          "group": "2_copy@2"
+        },
+        {
+          "command": "apsDevOps.createWebhookForFolder",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubFolder$/",
+          "group": "1_hook"
+        },
+        {
+          "command": "apsDevOps.copyFolderUrn",
+          "when": "view == apsDevOps.hubs && viewItem =~ /^aps\\.hubFolder$/",
+          "group": "2_copy"
+        },
+        {
+          "command": "apsDevOps.runWorkItem",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.daActivity$/",
+          "group": "inline"
+        },
+        {
+          "command": "apsDevOps.showDaJson",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.da(Activity|AppBundle|Engine)$/",
+          "group": "1_view"
+        },
+        {
+          "command": "apsDevOps.copyDaId",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.da(Activity|AppBundle|Engine)$/",
+          "group": "2_copy"
+        },
+        {
+          "command": "apsDevOps.workItemStatus",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.daWorkItem$/",
+          "group": "inline"
+        },
+        {
+          "command": "apsDevOps.cancelWorkItem",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.daWorkItem$/",
+          "group": "9_danger"
+        },
+        {
+          "command": "apsDevOps.copyDaId",
+          "when": "view == apsDevOps.automation && viewItem =~ /^aps\\.daWorkItem$/",
+          "group": "2_copy"
+        },
+        {
+          "command": "apsDevOps.deactivateWebhook",
+          "when": "view == apsDevOps.webhooks && viewItem =~ /^aps\\.webhook\\.active$/",
+          "group": "1_state"
+        },
+        {
+          "command": "apsDevOps.activateWebhook",
+          "when": "view == apsDevOps.webhooks && viewItem =~ /^aps\\.webhook\\.inactive$/",
+          "group": "1_state"
+        },
+        {
+          "command": "apsDevOps.showWebhookJson",
+          "when": "view == apsDevOps.webhooks && viewItem =~ /^aps\\.webhook/",
+          "group": "2_view"
+        },
+        {
+          "command": "apsDevOps.copyWebhookId",
+          "when": "view == apsDevOps.webhooks && viewItem =~ /^aps\\.webhook/",
+          "group": "2_copy"
+        },
+        {
+          "command": "apsDevOps.deleteWebhook",
+          "when": "view == apsDevOps.webhooks && viewItem =~ /^aps\\.webhook/",
+          "group": "9_danger"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "apsDevOps.uploadFile",
+          "when": "!explorerResourceIsFolder && resourceScheme == file && apsDevOps.hasProfile",
+          "group": "7_modification@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "APS DevOps Manager",
+      "properties": {
+        "apsDevOps.defaultRegion": {
+          "type": "string",
+          "enum": [
+            "US",
+            "EMEA"
+          ],
+          "default": "US",
+          "description": "Region used by profiles that have no region of their own."
+        },
+        "apsDevOps.scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "data:read",
+            "data:write",
+            "data:create",
+            "bucket:create",
+            "bucket:read",
+            "bucket:update",
+            "bucket:delete",
+            "code:all",
+            "viewables:read"
+          ],
+          "description": "Scopes requested for 2-legged (app) tokens. Use \"APS: Select Scopes\" for a picker."
+        },
+        "apsDevOps.threeLeggedScopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "data:read",
+            "data:write",
+            "data:create",
+            "account:read",
+            "viewables:read"
+          ],
+          "description": "Scopes requested when signing in as a user (3-legged)."
+        },
+        "apsDevOps.oauth.callbackPort": {
+          "type": "integer",
+          "default": 7878,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Local port for the OAuth redirect. Register http://localhost:<port>/callback as a Callback URL in your APS app."
+        },
+        "apsDevOps.oauth.clientType": {
+          "type": "string",
+          "enum": [
+            "confidential",
+            "public"
+          ],
+          "default": "confidential",
+          "enumDescriptions": [
+            "Traditional web app: the Client Secret is sent when exchanging the code (PKCE is always used).",
+            "Single Page / Native app: no Client Secret is sent."
+          ],
+          "description": "How the 3-legged token exchange authenticates."
+        },
+        "apsDevOps.translation.defaultFormat": {
+          "type": "string",
+          "enum": [
+            "svf2",
+            "svf",
+            "obj",
+            "stl",
+            "step",
+            "iges",
+            "ifc"
+          ],
+          "default": "svf2",
+          "description": "Preselected output format for translations."
+        },
+        "apsDevOps.translation.workflowId": {
+          "type": "string",
+          "default": "",
+          "description": "Optional workflow id sent as misc.workflow in translation jobs (pairs with Model Derivative webhooks)."
+        },
+        "apsDevOps.http.timeoutMs": {
+          "type": "integer",
+          "default": 60000,
+          "minimum": 5000,
+          "description": "Timeout for APS API calls in milliseconds."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/index.test.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0"
+  }
+}
